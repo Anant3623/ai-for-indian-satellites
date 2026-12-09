@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI for Indian Satellites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, a student's source-backed knowledge product
+   IDEA an Earth-observation data product: the same ground tile seen by different sensors and processed on the ground
+   PICTURE a live synthetic satellite tile you switch between optical, cloud, SAR, NDVI, AI land cover and AI flood map
+   COLOUR SAR-black hero band, white pages; vegetation green, water blue, flood vermilion
+   TYPE Archivo 800 titles + IBM Plex Sans text, Noto Sans Devanagari for Hindi
+   LAYOUT laptop: title row, tile 2/3 + mode controls 1/3, pipeline strip; phone: title, tile, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#14171c,#e8e9ec);--mute:light-dark(#596070,#9aa1ad);--line:light-dark(#e2e4e8,#262a31);--soft:light-dark(#f4f5f2,#171a1f);--green:light-dark(#2f7d32,#6cc070);--blue:light-dark(#1f63a8,#6aa8e8);--red:light-dark(#d2461e,#ff7a52);--night:#111418;--nightink:#eceef1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+p{margin:.4em 0}
+a{color:var(--blue)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);max-width:68ch}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.tag.f{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.tag.i{border:1.5px solid var(--red);color:var(--red);padding:1px 8px}
+.hi{font-family:"Noto Sans Devanagari","IBM Plex Sans",sans-serif}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:600}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--night);color:var(--nightink);border-bottom:1px solid #262a31}
+.top .wrap{display:flex;gap:18px;align-items:center;padding:10px max(5vw,16px);max-width:none}
+.top b{font-family:Archivo;font-weight:800;white-space:nowrap}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav a{flex:none;color:#c4c8cf;text-decoration:none;font-size:14px;padding:8px 10px;border-radius:8px}
+.nav a:hover{background:#22262d;color:#fff}
+@media(max-width:600px){.top b{display:none}}
+</style>
+<header class="top"><div class="wrap"><b>AI for Indian Satellites</b><nav class="nav" aria-label="Sections">
+<a href="#tile">Tile</a><a href="#usecases">Use cases</a><a href="#stakeholders">Stakeholders</a><a href="#checker">Claim checker</a><a href="#ndvi">NDVI</a><a href="#journey">8 weeks</a><a href="#glossary">Hindi glossary</a><a href="#sources">Sources</a></nav></div></header>
+
+<style>
+.hero{background:var(--night);color:var(--nightink)}
+.hero h1{font-size:clamp(34px,5vw,56px);font-weight:800}
+.hero .lede{color:#b5bbc6}
+.hrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;margin-bottom:28px}
+.meta{font-size:14px;color:#9aa1ad;margin-top:12px}
+.find{border-left:4px solid var(--red);padding:4px 0 4px 16px;font-size:18px;line-height:1.45}
+.find small{display:block;font-size:13px;color:#9aa1ad;margin-top:6px}
+.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:20px}
+.tilebox{position:relative;aspect-ratio:5/3;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #2b3038}
+.tilebox canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair}
+.read{position:absolute;left:10px;bottom:10px;background:rgba(10,12,15,.82);color:#fff;font-size:13px;padding:6px 10px;border-radius:6px;pointer-events:none;max-width:calc(100% - 20px)}
+.synth{font-size:13px;color:#8c939f;margin-top:8px}
+.modes{display:grid;gap:6px;align-content:start}
+.modes button{display:flex;gap:10px;align-items:center;text-align:left;background:#1b1f25;color:#dfe2e7;border:1px solid #2b3038;border-radius:8px;padding:10px 12px;min-height:44px}
+.modes button:hover{border-color:#4a515c}
+.modes button[aria-pressed=true]{background:#f3f4f6;color:#111;border-color:#f3f4f6}
+.modes .n{font-size:13px;opacity:.65;white-space:nowrap}
+.cap{background:#1b1f25;border-radius:8px;padding:12px 14px;font-size:15px;color:#d3d7dd;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#c4c8cf;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:26px;position:relative}
+.st{padding:14px 14px 14px 0;border-top:3px solid #3a404a;position:relative}
+.st::before{content:"";position:absolute;top:-9px;left:0;width:15px;height:15px;border-radius:50%;background:var(--night);border:3px solid #3a404a}
+.st.ai{border-top-color:var(--red)}
+.st.ai::before{border-color:var(--red);background:var(--red)}
+.st h3{font-size:16px;color:#fff}
+.st p{font-size:14px;color:#aab0ba;margin:4px 0 0}
+.st .tag{margin-top:6px}
+.dot{position:absolute;top:-7px;left:0;width:11px;height:11px;border-radius:50%;background:#fff;animation:run 6s linear infinite}
+@keyframes run{0%{left:0}70%{left:calc(50% + 2px)}85%{left:calc(50% + 2px)}100%{left:calc(75% + 2px)}}
+@media(max-width:900px){.hrow{grid-template-columns:1fr;align-items:start}}
+@media(max-width:760px){.stage{grid-template-columns:1fr}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.dot{display:none}.st{padding-bottom:18px}}
+</style>
+<section class="band hero" id="tile"><div class="wrap">
+  <div class="hrow">
+    <div>
+      <h1>AI for Indian Satellites</h1>
+      <p class="lede">A source-backed knowledge product for Indian undergraduates: where AI is genuinely used on Indian satellite data, who benefits, and how to tell proof from hype.</p>
+      <p class="meta">Anant Kumar · B.Tech ECE, Delhi Technological University · Agnirva AI Internship Program, AI track, 8 weeks (2026)</p>
+    </div>
+    <p class="find">Documented AI in Indian satellite systems sits mostly on the ground, in Earth-observation analysis such as crop, land-cover and flood mapping, rather than in autonomy on board the satellite.<small>Headline finding of the research phase. This is a reasoned inference from public ISRO, NRSC and MNCFC sources, not an official ISRO statement.</small></p>
+  </div>
+
+  <div class="stage">
+    <div>
+      <div class="tilebox"><canvas id="cv" aria-label="Synthetic satellite tile"></canvas><div class="read" id="read">Move over the tile to read a pixel</div></div>
+      <p class="synth">Illustrative synthetic tile generated in your browser. It mimics what these sensors show; it is not real satellite data.</p>
+    </div>
+    <div>
+      <div class="modes" id="modes" role="group" aria-label="View mode"></div>
+      <div class="cap" id="cap"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+
+  <div class="pipe" aria-label="Where AI sits in the satellite data pipeline">
+    <span class="dot" aria-hidden="true"></span>
+    <div class="st"><h3>1 · On the satellite</h3><p>Sensor captures the scene and stores or downlinks it. Power, compute and radiation limit on-board AI; public detail is thin.</p><span class="tag i">Interpretation</span></div>
+    <div class="st"><h3>2 · Ground segment</h3><p>NRSC, Hyderabad receives, corrects and archives the data, then serves it through Bhuvan.</p><span class="tag f">Fact · NRSC</span></div>
+    <div class="st ai"><h3>3 · Analysis on the ground</h3><p>Classification, change detection and indices turn pixels into crop, land-cover and flood maps. This is where AI and ML are documented.</p><span class="tag f">Fact · NRSC, MNCFC</span></div>
+    <div class="st"><h3>4 · Decision makers</h3><p>MNCFC, MHA, NDMA, state disaster agencies and planners use the maps via Bhuvan and NDEM.</p><span class="tag f">Fact · NRSC, PIB</span></div>
+  </div>
+</div></section>
+
+<style>
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
+.uc{border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.uc .sw{height:6px;border-radius:3px;width:56px}
+.uc dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}
+.uc dt{color:var(--mute);font-weight:600}
+.uc dd{margin:0}
+.uc .ip{font-size:15px;border-top:1px dashed var(--line);padding-top:10px}
+.uc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:auto}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:10px 14px;min-height:44px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+@media(max-width:760px){.grid4{grid-template-columns:1fr}.uc dl{grid-template-columns:1fr}.uc dt{margin-top:4px}}
+</style>
+<section class="band" id="usecases"><div class="wrap">
+  <h2>Module 1 · Four use cases, each tied to a named source</h2>
+  <p class="lede">Every factual line below traces to a public Indian source. Where I reason beyond the source, it is labelled as interpretation. Use the button on a card to see that use case on the tile.</p>
+  <div class="grid4" id="ucs"></div>
+</div></section>
+
+<style>
+#stakeholders{background:var(--soft)}
+.tw{margin-top:22px;background:var(--bg);border-radius:12px;border:1px solid var(--line)}
+.tw td:first-child{font-weight:600;min-width:11em}
+</style>
+<section class="band" id="stakeholders"><div class="wrap">
+  <h2>Module 2 · Who actually benefits</h2>
+  <p class="lede">Technical capability means little until it is tied to a person who makes a decision with it. Each row pairs a real stakeholder with a specific benefit.</p>
+  <div class="tw scroll"><table class="stack"><thead><tr><th>Stakeholder</th><th>Use case</th><th>Specific benefit</th><th>Basis</th></tr></thead><tbody id="sth"></tbody></table></div>
+</div></section>
+
+<style>
+.ckhead{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.score{font-family:Archivo;font-weight:800;font-size:clamp(30px,4vw,44px);white-space:nowrap}
+.score small{font:500 14px "IBM Plex Sans";color:var(--mute);display:block}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
+.rules div{border-top:3px solid var(--red);padding-top:10px;font-size:15px}
+.rules b{display:block;font-family:Archivo;font-size:16px}
+.claims{display:grid;gap:10px}
+.cl{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.cl q{font-size:16px;quotes:"\201C" "\201D"}
+.cl .bt{display:flex;gap:8px}
+.cl .bt button{min-height:44px;min-width:82px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.cl .bt button.p[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.cl .bt button.r[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.cl .vd{grid-column:1/-1;font-size:15px;padding:10px 12px;border-radius:8px;background:var(--soft)}
+.cl .vd b.ok{color:var(--green)}
+.cl .vd b.no{color:var(--red)}
+@media(max-width:760px){.rules{grid-template-columns:1fr}.cl{grid-template-columns:1fr}}
+</style>
+<section class="band" id="checker"><div class="wrap">
+  <div class="ckhead">
+    <div><h2>Module 3 · Claim checker</h2><p class="lede">The project's quality standard, turned into a tool. Judge each claim as Pass or Reject, then see which rule decides it.</p></div>
+    <div class="score" id="score" aria-live="polite">0/8<small>judged correctly</small></div>
+  </div>
+  <div class="rules">
+    <div><b>Rule 1 · Name the source</b>A factual claim without a named, verifiable source (ISRO, NRSC, SAC, IMD, peer-reviewed work) is rejected.</div>
+    <div><b>Rule 2 · No absolute language</b>"Always", "100%", "guaranteed" and unsourced accuracy figures are rejected. Possible is not proven.</div>
+    <div><b>Rule 3 · No implied endorsement</b>Nothing may suggest ISRO or any institution approved this work. Interpretation must be labelled.</div>
+  </div>
+  <div class="claims" id="claims"></div>
+  <p><button class="btn ghost" id="reset" type="button">Reset answers</button></p>
+</div></section>
+
+<style>
+#ndvi{background:var(--soft)}
+.nd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:22px;align-items:start}
+.ctl label{display:flex;justify-content:space-between;font-weight:600;margin-top:16px}
+.ctl output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--green)}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pre button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:44px}
+.res{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:22px}
+.big{font-family:Archivo;font-weight:800;font-size:clamp(56px,8vw,84px);line-height:1;font-variant-numeric:tabular-nums}
+.ramp{position:relative;height:18px;border-radius:9px;margin:22px 0 8px;background:linear-gradient(90deg,#3d6fa8 0%,#c8b48a 50%,#d9d27a 62%,#6fae3e 80%,#1f6b2a 100%)}
+.ramp i{position:absolute;top:-6px;width:4px;height:30px;background:var(--ink);border-radius:2px;transform:translateX(-2px);transition:left .25s}
+.rl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.sum{font-size:15px;color:var(--mute);margin-top:14px;overflow-wrap:anywhere}
+@media(max-width:760px){.nd{grid-template-columns:1fr}}
+</style>
+<section class="band" id="ndvi"><div class="wrap">
+  <h2>Hands-on: compute NDVI like a crop analyst</h2>
+  <p class="lede">Healthy leaves absorb red light for photosynthesis and strongly reflect near-infrared (NIR). NDVI turns that contrast into one number per pixel, which is the starting signal for crop monitoring.</p>
+  <div class="nd">
+    <div class="ctl">
+      <label for="nir">NIR reflectance <output id="nirv">0.50</output></label><input id="nir" type="range" min="0" max="1" step="0.01" value="0.5">
+      <label for="red">Red reflectance <output id="redv">0.06</output></label><input id="red" type="range" min="0" max="1" step="0.01" value="0.06">
+      <div class="pre" id="pre"></div>
+      <p class="sum">Reflectance values are typical textbook ranges for illustration.</p>
+    </div>
+    <div class="res" aria-live="polite">
+      <div class="big" id="nval">0.79</div>
+      <div id="nclass" style="font-weight:600;margin-top:6px"></div>
+      <div class="ramp"><i id="mark"></i></div>
+      <div class="rl"><span>−1 water</span><span>0 bare soil</span><span>+1 dense vegetation</span></div>
+      <p class="sum" id="nsum"></p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.wk{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1.5fr);gap:6px 24px;padding:18px 0;border-bottom:1px solid var(--line)}
+.wk .num{font-family:Archivo;font-weight:800;font-size:40px;line-height:1;color:var(--mute)}
+.wk.on .num{color:var(--red)}
+.wk h3 span{display:block;font:500 14px "IBM Plex Sans";color:var(--mute);margin-top:4px}
+.wk p{margin:0;font-size:15px}
+@media(max-width:700px){.wk{grid-template-columns:3.4em minmax(0,1fr)}.wk p{grid-column:2}}
+</style>
+<section class="band" id="journey"><div class="wrap">
+  <h2>How the product was built: one role, one artefact per week</h2>
+  <p class="lede">Each week's output became the next week's input. The six artefacts are the backbone of the final report, and this page is their working Version 1.</p>
+  <div id="weeks" style="margin-top:16px"></div>
+</div></section>
+
+<style>
+#glossary{background:var(--soft)}
+.gh{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:10px 16px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.gl td:nth-child(2){font-size:17px;white-space:nowrap}
+</style>
+<section class="band" id="glossary"><div class="wrap">
+  <div class="gh"><div><h2>Bilingual glossary</h2><p class="lede">From the localisation plan: a Hindi-medium first-year student on a basic phone should be able to follow and re-explain every term. Text only, no meaning hidden in an image.</p></div>
+  <div class="seg" role="group" aria-label="Meaning language"><button type="button" id="gEn" aria-pressed="true">English</button><button type="button" id="gHi" aria-pressed="false" class="hi">हिन्दी</button></div></div>
+  <div class="tw scroll"><table class="stack gl"><thead><tr><th>Term</th><th>हिन्दी</th><th>Simple meaning</th></tr></thead><tbody id="gls"></tbody></table></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:20px}
+.two ul{padding-left:1.1em;margin:10px 0 0}
+.two li{margin-bottom:10px}
+.ac label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ac input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--green)}
+.acr{margin-top:12px;font-weight:600}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band" id="limits"><div class="wrap">
+  <h2>Limits, safeguards and what comes next</h2>
+  <div class="two">
+    <div>
+      <h3>Real limitations of satellite AI in India</h3>
+      <ul>
+        <li><b>Cloud cover.</b> Optical sensors lose the ground during monsoon, exactly when flood and crop information matters most. SAR helps but is harder to interpret.</li>
+        <li><b>Scarce ground truth.</b> Classifiers need labelled field data for Indian crops and seasons, which is expensive to collect.</li>
+        <li><b>Small, mixed farms.</b> Many Indian plots are smaller than a coarse pixel, so one pixel can mix crops.</li>
+        <li><b>Domain shift.</b> A model trained on one region or season can fail on another.</li>
+        <li><b>Thin public model detail.</b> Missions and products are well documented; the exact models used operationally mostly are not.</li>
+      </ul>
+      <h3 style="margin-top:20px">Future possibilities</h3>
+      <ul>
+        <li>Full Hindi version of the explainer, reviewed by a human translator.</li>
+        <li>An open-data NDVI notebook in Python so students can repeat the calculation on real imagery.</li>
+        <li>Testing the acceptance criteria with real first-year students before adding new use cases.</li>
+      </ul>
+    </div>
+    <div class="ac">
+      <h3>Did this product pass its own test?</h3>
+      <p class="lede">The PRD set three acceptance criteria. Tick the ones you can now do without looking back.</p>
+      <label><input type="checkbox" class="acc"><span>I can name three source-backed AI use cases and the institution behind each. Saying only "machine learning" fails.</span></label>
+      <label><input type="checkbox" class="acc"><span>I can pair a real stakeholder with a specific benefit, such as disaster authorities with near real-time flood extent maps.</span></label>
+      <label><input type="checkbox" class="acc"><span>I can state one domain-specific limitation, such as cloud cover blinding optical sensors. "AI is not perfect" fails.</span></label>
+      <p class="acr" id="acr" aria-live="polite">0 of 3 criteria met.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.foot{background:var(--night);color:#c4c8cf;font-size:15px}
+.foot h2{color:#fff;font-size:28px}
+.foot a{color:#8ec1ff}
+.fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,56px);margin-top:18px}
+.foot ol{padding-left:1.3em;margin:8px 0 0}
+.foot li{margin-bottom:8px;overflow-wrap:anywhere}
+.foot .note{border-left:3px solid var(--red);padding-left:12px;margin-top:14px}
+@media(max-width:760px){.fg{grid-template-columns:1fr}}
+</style>
+<footer class="band foot" id="sources"><div class="wrap">
+  <h2>About this project and its sources</h2>
+  <div class="fg">
+    <div>
+      <p><b style="color:#fff">Anant Kumar</b>, B.Tech Electronics and Communication Engineering, Delhi Technological University (2027).</p>
+      <p>Built as the final project of the Agnirva AI Internship Program (AI track), recognised under AICTE's NEAT 5.0 scheme. Project: AI for Indian Satellites. Credential ID AGN-AI-2026-YC1JF020.</p>
+      <p>Artefacts: Business Requirements (BRD), Research and Landscape (RLD), Validation and Quality Requirements (VQRD), Product Requirements (PRD), Stakeholder Communication and Reporting Plan (SCRP), Localisation and Accessibility Action Plan (LAAP), final project report.</p>
+      <p class="note">This is an independent student knowledge product built from public sources. It is not affiliated with or endorsed by ISRO, NRSC, SAC, IMD, MNCFC or any government body. AI tools assisted with drafting and review; source choices, scope and the evidence standard were checked by the author.</p>
+    </div>
+    <div>
+      <h3 style="color:#fff">Sources</h3>
+      <ol>
+        <li>ISRO, EO applications: Agriculture and Soil (crop forecasting, FASAL and MNCFC). <a href="https://www.isro.gov.in/AgricultureandSoil.html">isro.gov.in</a></li>
+        <li>PIB, Ministry of Agriculture and Farmers Welfare: FASAL and CHAMAN, nine crops, use of satellite estimates (PRID 1741940). <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=1741940">pib.gov.in</a></li>
+        <li>NRSC, Land Use / Land Cover applications (1:250,000 annual mapping with Resourcesat AWiFS since 2004-05). <a href="https://www.nrsc.gov.in/EO_LULC_Application/page_1">nrsc.gov.in</a></li>
+        <li>NRSC, Near Real Time Flood Inundation Mapping and Flood Hazard Zonation. <a href="https://www.nrsc.gov.in/sites/default/files/pdf/RD_Activities/Applications/11.pdf">nrsc.gov.in (PDF)</a></li>
+        <li>NRSC, RISAT-1A (EOS-04) utilisation for flood mapping and monitoring, 2022. <a href="https://www.nrsc.gov.in/sites/default/files/pdf/DMSP/EOS4-BROCHURE_Flood_Mapping.pdf">nrsc.gov.in (PDF)</a></li>
+        <li>Chimata et al., NRSC: automated flood extent and depth estimation from EOS-04 SAR (EGUsphere preprint, 2024). <a href="https://egusphere.copernicus.org/preprints/2024/egusphere-2024-2278/">egusphere.copernicus.org</a></li>
+        <li>MOSDAC, SAC: meteorological and oceanographic satellite data (INSAT-3D/3DR). <a href="https://www.mosdac.gov.in">mosdac.gov.in</a></li>
+        <li>Bhuvan geoportal, NRSC. <a href="https://bhuvan.nrsc.gov.in">bhuvan.nrsc.gov.in</a> · IMD. <a href="https://mausam.imd.gov.in">mausam.imd.gov.in</a></li>
+      </ol>
+    </div>
+  </div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- synthetic tile ---------- */
+const GW=120,GH=72;
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+function noise(cell,seed){const r=rng(seed);const gw=Math.ceil(GW/cell)+2,gh=Math.ceil(GH/cell)+2;const g=[];for(let i=0;i<gw*gh;i++)g.push(r());const sm=t=>t*t*(3-2*t);return(x,y)=>{const fx=x/cell,fy=y/cell,ix=fx|0,iy=fy|0,u=sm(fx-ix),v=sm(fy-iy);const a=g[iy*gw+ix],b=g[iy*gw+ix+1],c=g[(iy+1)*gw+ix],d=g[(iy+1)*gw+ix+1];return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}}
+const nA=noise(9,7),nB=noise(5,91),nC=noise(14,313),nD=noise(4,577);
+const jr=rng(4242);
+const NAMES=["River (permanent water)","Paddy field","Other crop","Fallow / bare soil","Forest","Built-up town","Flooded land"];
+const BASE_NDVI=[-0.32,0.72,0.55,0.12,0.8,0.06,-0.25];
+const N=GW*GH,before=new Uint8Array(N),after=new Uint8Array(N),jit=new Float32Array(N),spk=new Float32Array(N),ndv=new Float32Array(N),cloud=new Float32Array(N);
+for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+  const i=y*GW+x;const c=GH*0.56+7*Math.sin(x/14)+3.5*Math.sin(x/5.3);const w=2.1+0.7*Math.sin(x/9);const d=Math.abs(y-c);
+  let k;
+  const fx=Math.floor((x+3*nB(x,y))/8),fy=Math.floor((y+2*nB(y,x))/5);const h=((fx*73856093)^(fy*19349663))>>>0;const hv=(h%100)/100;
+  k=hv<0.5?1:hv<0.8?2:3;
+  if(x>GW*0.66&&y<GH*0.36+10*nA(x,y))k=4;
+  if(Math.hypot((x-GW*0.24)/1.3,y-GH*0.24)<8+5*nA(x,y))k=5;
+  if(d<w)k=0;
+  before[i]=k;
+  let ka=k;
+  if(k!==0&&k!==4&&d<w+4+9*nC(x,y)&&y>GH*0.32)ka=6;
+  if(k===5&&d>w+6)ka=5;
+  after[i]=ka;
+  jit[i]=(jr()-0.5)*0.12+(nD(x,y)-0.5)*0.1;
+  spk[i]=0.55+jr()*0.9;
+  ndv[i]=Math.max(-0.6,Math.min(0.92,BASE_NDVI[k]+jit[i]*0.9));
+  const cv=nA(x*1.1+40,y)*0.65+nB(x,y+30)*0.35;cloud[i]=Math.max(0,Math.min(1,(cv-0.42)*4));
+}
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const TRUE=["#2c5f7e","#5d8f39","#93ae4c","#b39868","#2e5a2c","#9b958d","#6b6650"].map(hex);
+const LC=["#1f6fb2","#4caf50","#c6dc4f","#ddb96a","#1b5e20","#e4572e","#1f6fb2"].map(hex);
+const RAMP=[[-0.4,"#3d6fa8"],[0,"#c8b48a"],[0.3,"#d9d27a"],[0.6,"#6fae3e"],[0.85,"#1f6b2a"]].map(([v,h])=>[v,hex(h)]);
+const ramp=v=>{if(v<=RAMP[0][0])return RAMP[0][1];for(let j=1;j<RAMP.length;j++){if(v<=RAMP[j][0]){const [a,ca]=RAMP[j-1],[b,cb]=RAMP[j];const t=(v-a)/(b-a);return ca.map((q,n)=>q+(cb[n]-q)*t)}}return RAMP[RAMP.length-1][1]};
+const SARV=[0.07,0.46,0.4,0.3,0.58,0.92,0.09];
+const MODES=[
+ {id:"optical",n:"Before",t:"Optical, clear sky",cap:"Clear-sky optical view, like a multispectral sensor on Resourcesat. Paddy, other crops, fallow land, forest, a small town and a river.",leg:[[0,"Water"],[1,"Paddy"],[2,"Other crop"],[3,"Fallow"],[4,"Forest"],[5,"Town"]],pal:"t"},
+ {id:"cloud",n:"During flood",t:"Optical under monsoon cloud",cap:"The same area during monsoon flooding. Optical sensors depend on sunlight and a clear sky, so clouds hide the ground exactly when information is needed most.",leg:[],pal:"t"},
+ {id:"sar",n:"During flood",t:"SAR radar, sees through cloud",cap:"A C-band SAR, like the one on EOS-04 (RISAT-1A), sends its own microwave pulses, so it images through cloud, day or night. Calm water reflects the pulse away from the sensor and looks dark.",leg:[],pal:"s"},
+ {id:"flood",n:"AI output",t:"Flood map by change detection",cap:"On the ground, an algorithm compares before and during scenes pixel by pixel. Pixels that are dark in SAR now but were not water before are marked as new flood. NRSC issues maps like this in near real time.",leg:[[0,"Permanent water","#1f6fb2"],[6,"New flood","#e4572e"]],pal:"f"},
+ {id:"ndvi",n:"AI input",t:"NDVI vegetation index",cap:"NDVI = (NIR − Red) / (NIR + Red), computed for every pixel. Healthy crops reflect lots of near-infrared, so they score high; water scores below zero.",leg:[[0,"Below 0 water","#3d6fa8"],[0,"~0.1 bare soil","#c8b48a"],[0,"~0.5 crop","#6fae3e"],[0,"~0.8 dense","#1f6b2a"]],pal:"n"},
+ {id:"lulc",n:"AI output",t:"Land-cover map by classifier",cap:"A classifier assigns every pixel a class from its spectral signature across the season. This step sits behind national land-use maps and crop acreage estimates.",leg:[[0,"Water"],[1,"Paddy"],[2,"Other crop"],[3,"Fallow"],[4,"Forest"],[5,"Built-up"]],pal:"l"}
+];
+const cache={};
+function img(mode){
+  if(cache[mode])return cache[mode];
+  const d=new ImageData(GW,GH),p=d.data;
+  for(let i=0;i<N;i++){
+    let c;const b=before[i],a=after[i],j=1+jit[i];
+    if(mode==="optical"){c=TRUE[b].map(v=>v*j)}
+    else if(mode==="cloud"){const g=TRUE[a].map(v=>v*j*0.92);const cl=cloud[i];const sh=i+GW*2+3<N?cloud[i+GW*2+3]:0;const base=g.map(v=>v*(1-0.35*sh*(1-cl)));c=base.map(v=>v+(238-v)*cl)}
+    else if(mode==="sar"){const v=Math.min(1,SARV[a]*spk[i])*235+10;c=[v,v,v]}
+    else if(mode==="flood"){if(a===6)c=hex("#e4572e");else if(b===0)c=hex("#1f6fb2");else{const v=212+18*jit[i]+(b===5?-30:0)+(b===4?-18:0);c=[v,v-2,v-8]}}
+    else if(mode==="ndvi"){c=ramp(ndv[i])}
+    else{c=LC[b]}
+    p[i*4]=c[0];p[i*4+1]=c[1];p[i*4+2]=c[2];p[i*4+3]=255;
+  }
+  const off=document.createElement("canvas");off.width=GW;off.height=GH;off.getContext("2d").putImageData(d,0,0);
+  return cache[mode]=off;
+}
+const cv=$("cv"),ctx=cv.getContext("2d");
+let mode=store.get("aiis-mode","optical");if(!MODES.some(m=>m.id===mode))mode="optical";
+function draw(){const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*dpr));cv.height=Math.max(1,Math.round(r.height*dpr));ctx.imageSmoothingEnabled=false;ctx.drawImage(img(mode),0,0,cv.width,cv.height)}
+const roTile=new ResizeObserver(draw);roTile.observe(cv);
+$("modes").innerHTML=MODES.map(m=>`<button type="button" data-m="${m.id}" aria-pressed="false"><span>${esc(m.t)}</span><span class="n">${esc(m.n)}</span></button>`).join("");
+function setMode(m){
+  mode=m;store.set("aiis-mode",m);
+  for(const b of $("modes").children)b.setAttribute("aria-pressed",String(b.dataset.m===m));
+  const M=MODES.find(x=>x.id===m);$("cap").textContent=M.cap;
+  $("legend").innerHTML=M.leg.map(([k,label,col])=>{const c=col||"rgb("+(M.pal==="l"?LC[k]:TRUE[k]).map(Math.round).join(",")+")";return`<span><i style="background:${c}"></i>${esc(label)}</span>`}).join("");
+  draw();
+}
+$("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m)});
+cv.addEventListener("pointermove",e=>{
+  const r=cv.getBoundingClientRect();const x=Math.min(GW-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*GW))),y=Math.min(GH-1,Math.max(0,Math.floor((e.clientY-r.top)/r.height*GH)));const i=y*GW+x;
+  const k=(mode==="optical"||mode==="ndvi"||mode==="lulc")?before[i]:after[i];
+  let t=`${NAMES[k]}`;
+  if(mode==="ndvi")t+=` · NDVI ${ndv[i].toFixed(2)}`;
+  if(mode==="sar")t+=` · backscatter ${SARV[k]<0.15?"very low (dark)":SARV[k]>0.8?"very high (bright)":"medium"}`;
+  if(mode==="cloud")t+=cloud[i]>0.5?" · hidden by cloud":" · visible";
+  if(mode==="flood")t=after[i]===6?"New flood: dark in SAR now, dry before":before[i]===0?"Permanent water":"No change detected";
+  $("read").textContent=t;
+});
+cv.addEventListener("pointerleave",()=>{$("read").textContent="Move over the tile to read a pixel"});
+setMode(mode);
+
+/* ---------- use cases ---------- */
+const UC=[
+ {m:"ndvi",c:"#4caf50",t:"Crop acreage and production forecasts",data:"Resourcesat LISS-III and AWiFS, plus newer sensors",where:"MNCFC, New Delhi, with technology support from ISRO (FASAL programme)",ai:"Pixel classification of multi-date imagery into crop types, combined with weather and field data",src:"ISRO; PIB",fact:"FASAL gives pre-harvest forecasts for nine crops: rice, wheat, tur, rabi pulses, rapeseed and mustard, rabi jowar, cotton, jute and sugarcane.",ip:"Classification-based acreage estimation is the most mature AI-style workflow in this list, because it has run nationally for years."},
+ {m:"lulc",c:"#c6dc4f",t:"Land use and land cover mapping",data:"Resourcesat AWiFS, multi-season (kharif, rabi, zaid)",where:"NRSC, Natural Resources Census; maps hosted on Bhuvan",ai:"Digital classification of every pixel into land-cover classes, repeated each year to track change",src:"NRSC",fact:"National 1:250,000 land-cover maps have been generated every year since the 2004-05 crop year.",ip:"Year-on-year maps make change detection possible, such as farmland turning into built-up area."},
+ {m:"flood",c:"#e4572e",t:"Near real-time flood inundation mapping",data:"SAR from RISAT-1A (EOS-04), optical when skies clear",where:"NRSC Disaster Management Support; maps shared via Bhuvan and NDEM",ai:"Water-pixel segmentation of SAR images and before/after change detection",src:"NRSC; EGUsphere 2024",fact:"NRSC has mapped flood inundation in near real time since 1995 and sends maps to MHA, NDMA and state agencies.",ip:"Automated segmentation is what turns hours of manual digitising into a fast map; NRSC researchers have published such automated methods for EOS-04."},
+ {m:"cloud",c:"#9aa6b2",t:"Weather and cyclone monitoring",data:"INSAT-3D / 3DR imager and sounder",where:"SAC's MOSDAC portal; IMD forecasting",ai:"Satellite-derived products such as cloud and rainfall estimates feed forecasting",src:"MOSDAC; IMD",fact:"MOSDAC distributes INSAT-3D/3DR meteorological data products, and IMD uses satellite imagery in weather monitoring.",ip:"Which machine-learning models run inside operational forecasting is not publicly detailed, so this card claims less than the others on purpose."}
+];
+$("ucs").innerHTML=UC.map((u,n)=>`<article class="uc"><span class="sw" style="background:${u.c}"></span><h3>${esc(u.t)}</h3>
+<dl><dt>Satellite data</dt><dd>${esc(u.data)}</dd><dt>Who runs it</dt><dd>${esc(u.where)}</dd><dt>AI / ML step</dt><dd>${esc(u.ai)}</dd></dl>
+<p><span class="tag f">Fact · ${esc(u.src)}</span> ${esc(u.fact)}</p>
+<p class="ip"><span class="tag i">Interpretation</span> ${esc(u.ip)}</p>
+<div class="row"><button class="btn" type="button" data-show="${u.m}">Show on the tile</button></div></article>`).join("");
+$("ucs").addEventListener("click",e=>{const b=e.target.closest("[data-show]");if(!b)return;setMode(b.dataset.show);$("tile").scrollIntoView({behavior:"smooth"})});
+
+/* ---------- stakeholders ---------- */
+const ST=[
+ ["Agriculture ministry planners (MoA&FW, MNCFC)","Crop forecasts","Satellite-based estimates inform decisions on storage, pricing and import or export.","Fact · PIB"],
+ ["Disaster managers (MHA, NDMA, state agencies)","Flood maps","Near real-time inundation extent shows where relief is needed while clouds still block optical views.","Fact · NRSC"],
+ ["Land and regional planners","Land-cover maps","Annual net sown area and land-cover change at regional level.","Fact · NRSC"],
+ ["Weather forecasters (IMD)","Weather imagery","Frequent geostationary images to track cloud systems and cyclones.","Fact · MOSDAC, IMD"],
+ ["Farmers","Crop and flood maps","Benefit is indirect, through better advisories, relief and procurement planning.","Interpretation"],
+ ["Undergraduate students (this product's user)","All four","One sourced map of where AI really fits, to build projects and talk about the domain without repeating hype.","Project goal (BRD)"]
+];
+$("sth").innerHTML=ST.map(r=>`<tr><td data-l="Stakeholder">${esc(r[0])}</td><td data-l="Use case">${esc(r[1])}</td><td data-l="Specific benefit">${esc(r[2])}</td><td data-l="Basis"><span class="tag ${r[3]==="Interpretation"?"i":"f"}">${esc(r[3])}</span></td></tr>`).join("");
+
+/* ---------- claim checker ---------- */
+const CL=[
+ ["ISRO's satellites use AI on board to detect floods automatically.","r","Rule 1. No public ISRO or NRSC source documents on-board flood detection; the documented flood mapping happens on the ground at NRSC."],
+ ["NRSC prepares near real-time flood inundation maps from SAR data and shares them through Bhuvan and NDEM.","p","Named, verifiable source (NRSC flood mapping documents). Specific and not overstated."],
+ ["AI always gives 100% accurate crop forecasts.","r","Rule 2. Absolute language and an accuracy figure with no cited dataset. Published FASAL comparisons show good but imperfect agreement."],
+ ["This knowledge product has been approved by ISRO.","r","Rule 3. Implies an endorsement that does not exist. The product only uses ISRO's public sources."],
+ ["MNCFC uses satellite data for pre-harvest production forecasts of nine crops under FASAL.","p","Named source (PIB release of the Ministry of Agriculture). Matches the source's own wording."],
+ ["Deep learning will soon replace all field surveys for crop statistics.","r","Rules 1 and 2. A prediction stated as fact, absolute (\"all\"), and with no source. Classifiers still need field ground truth."],
+ ["Interpretation: classification-based crop mapping probably shortens the time needed for national acreage estimates.","p","Clearly labelled as interpretation and hedged with \"probably\". Interpretation is allowed when it is marked."],
+ ["SAR can map floods under cloud cover because it transmits its own microwave signal.","p","Physics of active radar, stated in NRSC's EOS-04 material as all-weather imaging. Sourced and precise."]
+];
+let ans=store.get("aiis-ans",{});
+function renderClaims(){
+  $("claims").innerHTML=CL.map((c,i)=>{const a=ans[i];const ok=a&&a===c[1];return`<div class="cl"><q>${esc(c[0])}</q><div class="bt" role="group" aria-label="Verdict for claim ${i+1}"><button type="button" class="p" data-i="${i}" data-v="p" aria-pressed="${a==="p"}">Pass</button><button type="button" class="r" data-i="${i}" data-v="r" aria-pressed="${a==="r"}">Reject</button></div>${a?`<div class="vd"><b class="${ok?"ok":"no"}">${ok?"Correct":"Not quite"}: should ${c[1]==="p"?"pass":"be rejected"}.</b> ${esc(c[2])}</div>`:""}</div>`}).join("");
+  const right=CL.filter((c,i)=>ans[i]===c[1]).length,done=Object.keys(ans).length;
+  $("score").innerHTML=`${right}/8<small>${done<8?`judged correctly · ${8-done} left`:"judged correctly"}</small>`;
+}
+$("claims").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;ans[b.dataset.i]=b.dataset.v;store.set("aiis-ans",ans);renderClaims()});
+$("reset").addEventListener("click",()=>{ans={};store.set("aiis-ans",ans);renderClaims()});
+renderClaims();
+
+/* ---------- NDVI ---------- */
+const PRE=[["Healthy paddy",0.5,0.06],["Stressed crop",0.3,0.12],["Bare soil",0.25,0.2],["Built-up",0.2,0.18],["Water",0.03,0.06]];
+$("pre").innerHTML=PRE.map((p,i)=>`<button type="button" data-p="${i}">${esc(p[0])}</button>`).join("");
+function ndviCalc(){
+  const n=+$("nir").value,r=+$("red").value;$("nirv").textContent=n.toFixed(2);$("redv").textContent=r.toFixed(2);
+  const s=n+r;const v=s===0?0:(n-r)/s;
+  $("nval").textContent=(v<0?"−":"")+Math.abs(v).toFixed(2);
+  $("nclass").textContent=v<0?"Water or wet surface":v<0.2?"Bare soil, built-up or very sparse cover":v<0.5?"Moderate or stressed vegetation":"Healthy, dense vegetation";
+  $("mark").style.left=((v+1)/2*100)+"%";
+  $("nsum").textContent=s===0?"Both reflectances are zero, so NDVI is undefined; shown as 0.":`(${n.toFixed(2)} − ${r.toFixed(2)}) ÷ (${n.toFixed(2)} + ${r.toFixed(2)}) = ${(n-r).toFixed(2)} ÷ ${s.toFixed(2)} = ${v.toFixed(2)}`;
+}
+$("nir").addEventListener("input",ndviCalc);$("red").addEventListener("input",ndviCalc);
+$("pre").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=PRE[+b.dataset.p];$("nir").value=p[1];$("red").value=p[2];ndviCalc()});
+ndviCalc();
+
+/* ---------- weeks ---------- */
+const WK=[
+ ["Orientation","Program onboarding","Understood the AI track, the project brief and the weekly rhythm of learn, apply, deliver."],
+ ["Business Analyst","BRD","Framed the problem as what students cannot do yet, set three Version 1 modules, an explicit out-of-scope list, and the trust rule: every fact needs a named source."],
+ ["Research Analyst","RLD","Mapped three source families (ISRO/NRSC and Bhuvan, SAC/MOSDAC and IMD, peer-reviewed research) and found a mature satellite ecosystem with a scattered AI story."],
+ ["Quality Analyst","VQRD","Named the high-risk claims (on-board autonomy, unverified accuracy, implied endorsement) and wrote the evidence standard, rejection rules and review checklist used in the claim checker."],
+ ["Product Analyst","PRD","Chose three features, a user flow and testable acceptance criteria. Trade-off: depth over breadth, fewer use cases but all safe to cite."],
+ ["Stakeholder Communication","SCRP","Wrote different messages for students, educators and institutional reviewers, with rules against overclaiming and implied endorsement."],
+ ["Knowledge Operations","LAAP","Planned for Hindi-medium students, AI beginners and low-cost phones: bilingual glossary, text-first content, human-reviewed translation."],
+ ["Project Report Author","Final report and this V1","Joined all six artefacts into one story and built them into this working product."]
+];
+$("weeks").innerHTML=WK.map((w,i)=>`<div class="wk${i===7?" on":""}"><div class="num">W${i+1}</div><h3>${esc(w[0])}<span>${esc(w[1])}</span></h3><p>${esc(w[2])}</p></div>`).join("");
+
+/* ---------- glossary ---------- */
+const GL=[
+ ["Remote sensing","सुदूर संवेदन","Collecting information about the Earth from far away, here from satellites.","दूर से, यहाँ उपग्रह से, धरती के बारे में जानकारी इकट्ठा करना।"],
+ ["Pixel","पिक्सेल","The smallest square of a satellite image; one value for one patch of ground.","उपग्रह चित्र का सबसे छोटा वर्ग; ज़मीन के एक टुकड़े का एक मान।"],
+ ["Resolution","विभेदन क्षमता","How much ground one pixel covers. Smaller means more detail.","एक पिक्सेल कितनी ज़मीन दिखाता है। जितना छोटा, उतनी ज़्यादा बारीकी।"],
+ ["Classification","वर्गीकरण","Teaching a computer to put each pixel into a class such as crop, water or town.","कंप्यूटर को सिखाना कि हर पिक्सेल को फसल, पानी या शहर जैसी श्रेणी में डाले।"],
+ ["NDVI","वनस्पति सूचकांक","A number from −1 to +1 showing how green and healthy plants are.","−1 से +1 तक की संख्या जो बताती है पौधे कितने हरे और स्वस्थ हैं।"],
+ ["SAR (radar)","सिंथेटिक एपर्चर रडार","A sensor that sends its own microwaves, so it sees through clouds and at night.","ऐसा सेंसर जो खुद माइक्रोवेव भेजता है, इसलिए बादल और रात में भी देख सकता है।"],
+ ["Change detection","परिवर्तन पहचान","Comparing two images of the same place to find what changed, such as new flood water.","एक ही जगह की दो तस्वीरों की तुलना करके बदलाव ढूँढना, जैसे नया बाढ़ का पानी।"],
+ ["Ground truth","ज़मीनी सत्यापन","Real information collected in the field, used to train and check a model.","खेत में जाकर इकट्ठा की गई असली जानकारी, जिससे मॉडल को सिखाया और जाँचा जाता है।"],
+ ["Land use land cover","भूमि उपयोग, भूमि आवरण","A map of what covers the ground and how people use it.","नक्शा जो बताता है ज़मीन पर क्या है और लोग उसका कैसे उपयोग करते हैं।"],
+ ["Flood inundation","बाढ़ जलमग्नता","Land that is temporarily under flood water.","वह ज़मीन जो कुछ समय के लिए बाढ़ के पानी में डूबी है।"]
+];
+let gl=store.get("aiis-gl","en");
+function renderGl(){$("gEn").setAttribute("aria-pressed",String(gl==="en"));$("gHi").setAttribute("aria-pressed",String(gl==="hi"));
+ $("gls").innerHTML=GL.map(g=>`<tr><td data-l="Term"><b>${esc(g[0])}</b></td><td data-l="हिन्दी" class="hi">${esc(g[1])}</td><td data-l="Simple meaning"${gl==="hi"?' class="hi" lang="hi"':""}>${esc(gl==="hi"?g[3]:g[2])}</td></tr>`).join("")}
+$("gEn").addEventListener("click",()=>{gl="en";store.set("aiis-gl",gl);renderGl()});
+$("gHi").addEventListener("click",()=>{gl="hi";store.set("aiis-gl",gl);renderGl()});
+renderGl();
+
+/* ---------- acceptance self-check ---------- */
+const accs=[...document.querySelectorAll(".acc")];
+const accMsg=()=>{const n=accs.filter(a=>a.checked).length;$("acr").textContent=n===3?"3 of 3 criteria met. The product did its job for you.":`${n} of 3 criteria met.`};
+accs.forEach(a=>a.addEventListener("change",accMsg));
+}
+</script>
+</body>
+</html>
